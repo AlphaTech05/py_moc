@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="N satish kumar">
+    <title>PYTHON_FULLSTACK_AI | ALPHA TECH SOURCES</title>
+    
+    <!-- Favicon / Icon -->
+    <link rel="icon" type="image/jpeg" href="https://image2url.com/r2/default/images/1773222174296-bddbf4fc-5f20-42ec-a1e8-3b733b4c940f.jpeg">
+
+    <style>
+        :root { 
+            --py-blue: #3776ab; 
+            --py-yellow: #ffd43b; 
+            --bg: #09090b; 
+            --card: #18181b;
+            --text: #fafafa;
+        }
+        
+        body { 
+            margin: 0; background: var(--bg); color: var(--text); 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        /* Header */
+        header { 
+            height: 70px; display: flex; align-items: center; justify-content: space-between; 
+            padding: 0 40px; border-bottom: 2px solid var(--py-blue); background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px); sticky; top: 0; z-index: 100;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-img { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--py-yellow); object-fit: cover; }
+
+        .timer { font-family: 'Courier New', monospace; color: #fb7185; font-size: 1.6rem; font-weight: bold; }
+
+        /* Main Container */
+        .container { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+
+        .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 95%; max-width: 1200px; margin-top: 10px; }
+
+        .box { 
+            background: var(--card); border: 1px solid #27272a; border-radius: 20px; 
+            height: 380px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: hidden; transition: 0.4s;
+        }
+
+        .active-box { border-color: var(--py-blue); box-shadow: 0 0 30px rgba(55, 118, 171, 0.15); }
+
+        video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); border-radius: 20px; }
+
+        /* AI Avatar */
+        .ai-avatar-container { position: relative; width: 160px; height: 160px; }
+        .ai-img { 
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover; 
+            border: 4px solid var(--py-blue); transition: 0.3s;
+        }
+
+        /* Talk Animation */
+        .talking { animation: ai-glow 1.5s infinite; border-color: var(--py-yellow) !important; }
+        @keyframes ai-glow {
+            0% { transform: scale(1); box-shadow: 0 0 0px var(--py-yellow); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(255, 212, 59, 0.4); }
+            100% { transform: scale(1); box-shadow: 0 0 0px var(--py-yellow); }
+        }
+
+        /* Transcription Area */
+        .transcript-wrap {
+            width: 90%; max-width: 1000px; margin-top: 25px; background: #000;
+            padding: 20px; border-radius: 12px; border-left: 6px solid var(--py-blue); 
+            min-height: 60px; font-size: 1.1rem; line-height: 1.5;
+        }
+
+        .controls { margin-top: 20px; display: flex; gap: 15px; }
+        .btn {
+            padding: 12px 35px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer;
+            background: var(--py-blue); color: white; font-size: 1rem; transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .btn:hover { background: var(--py-yellow); color: #000; transform: translateY(-2px); }
+
+        /* Footer */
+        footer {
+            text-align: center; padding: 20px; background: #000; border-top: 1px solid #27272a;
+            color: #71717a; font-size: 0.9rem; letter-spacing: 1px;
+        }
+
+        /* Performance Report */
+        #results-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 2000; overflow-y: auto; padding: 40px 20px;
+        }
+        .report-card { max-width: 900px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 20px; border: 1px solid #27272a; }
+        .score-val { font-size: 3rem; text-align: center; color: var(--py-yellow); font-weight: 900; margin-bottom: 30px; }
+        .q-item { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #27272a; }
+        .ans-best { color: #4ade80; background: rgba(74, 222, 128, 0.05); padding: 12px; border-radius: 8px; margin-top: 10px; display: block; border-left: 4px solid #4ade80; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-area">
+        <img src="https://image2url.com/r2/default/images/1773222174296-bddbf4fc-5f20-42ec-a1e8-3b733b4c940f.jpeg" class="logo-img" alt="AI Logo">
+        <div style="font-weight:900;">ALPHA TECH <span style="color:var(--py-yellow)">SOURCES</span></div>
+    </div>
+    <div class="timer" id="timer">10:00</div>
+</header>
+
+<div class="container">
+    <div class="stage">
+        <div class="box active-box">
+            <div class="ai-avatar-container">
+                <img src="https://image2url.com/r2/default/images/1773222174296-bddbf4fc-5f20-42ec-a1e8-3b733b4c940f.jpeg" class="ai-img" id="ai-avatar">
+            </div>
+            <h3 id="ai-status" style="margin-top:15px; color: var(--py-blue);">READY FOR SESSION</h3>
+        </div>
+        <div class="box">
+            <video id="user-vid" autoplay playsinline muted></video>
+        </div>
+    </div>
+
+    <div class="transcript-wrap" id="transcript">
+        System Loaded. Click "Initialize Interview" to start (10 mins / 10 Questions).
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="init-btn" onclick="startInterview()">Initialize Interview</button>
+        <button class="btn" id="next-btn" onclick="nextStep()" style="display:none">Submit & Next</button>
+    </div>
+</div>
+
+<footer>
+    © 2026 ALPHA TECH SOURCES KADAPA | Designed by N satish kumar
+</footer>
+
+<!-- RESULTS SCREEN -->
+<div id="results-screen">
+    <div class="report-card">
+        <h1 style="text-align:center;">Interview Feedback Report</h1>
+        <div class="score-val" id="score-display">Calculating Score...</div>
+        <div id="report-body"></div>
+        <button class="btn" onclick="location.reload()" style="display:block; margin: 30px auto;">Take Another Test</button>
+    </div>
+</div>
+
+<script>
+    // --- 35 PYTHON FULL STACK QUESTIONS ---
+    const bank = [
+        { q: "Explain the difference between Python's list and tuple.", best: "Lists are mutable [], while tuples are immutable (). Tuples are faster and used for fixed data." },
+        { q: "What is the Global Interpreter Lock (GIL)?", best: "A mutex that allows only one thread to execute Python bytecode at a time, protecting memory management." },
+        { q: "What is a Decorator in Python?", best: "A function that modifies the behavior of another function without changing its source code." },
+        { q: "Explain Django's MVT architecture.", best: "Model (Database), View (Logic/Request handling), and Template (User Interface/HTML)." },
+        { q: "What are Python Generators and 'yield'?", best: "Functions that return an iterator and produce values one by one to save memory." },
+        { q: "What is the difference between 'is' and '=='?", best: "'==' checks value equality, while 'is' checks if both refer to the same object in memory." },
+        { q: "Explain Django Middleware.", best: "A framework of hooks that process requests and responses globally across your app (e.g., Auth, Security)." },
+        { q: "What is an ORM?", best: "Object-Relational Mapping allows you to query a database using Python code instead of raw SQL." },
+        { q: "What is the difference between Flask and Django?", best: "Django is full-featured (built-in admin, ORM); Flask is a micro-framework (minimal and flexible)." },
+        { q: "How does Python handle Memory Management?", best: "Via private heap space, reference counting, and an automatic Garbage Collector." },
+        { q: "What are *args and **kwargs?", best: "*args passes a variable number of positional arguments; **kwargs passes keyword arguments." },
+        { q: "What is a Python Lambda function?", best: "An anonymous, one-line function defined with the lambda keyword." },
+        { q: "Explain PEP 8.", best: "The official style guide for writing clean, readable Python code." },
+        { q: "What is a REST API?", best: "An architectural style for network apps using HTTP methods like GET, POST, PUT, DELETE." },
+        { q: "What is a Django Signal?", best: "A way to allow decoupled applications to get notified when certain actions occur (e.g., after a user is saved)." },
+        { q: "Difference between Deep Copy and Shallow Copy?", best: "Shallow copy clones the object but references elements; Deep copy clones the object and all nested items." },
+        { q: "What are ACID properties in Database?", best: "Atomicity, Consistency, Isolation, and Durability - ensuring reliable transactions." },
+        { q: "What is a Primary Key and Foreign Key?", best: "Primary Key uniquely identifies a record; Foreign Key links to a Primary Key in another table." },
+        { q: "Explain CSRF in web development.", best: "Cross-Site Request Forgery - an attack that tricks a user into performing actions they didn't intend." },
+        { q: "What is the 'self' keyword?", best: "It represents the instance of the class, allowing access to its attributes and methods." },
+        { q: "What is a Python Namespace?", best: "A container that holds a set of identifiers (names) and ensures they are unique." },
+        { q: "Explain the purpose of __init__.", best: "The constructor method used to initialize an object's state when it is created." },
+        { q: "How do you handle exceptions in Python?", best: "Using the try, except, else, and finally blocks." },
+        { q: "What is a JWT?", best: "JSON Web Token - used for securely transmitting information between parties as a JSON object (often for Auth)." },
+        { q: "Explain List Comprehension.", best: "A compact way to create lists: [expression for item in iterable if condition]." },
+        { q: "What is Hoisting in JavaScript?", best: "JS moving declarations to the top of the current scope before code execution." },
+        { q: "What is the virtual environment in Python?", best: "A tool to create isolated Python environments for different projects to avoid dependency conflicts." },
+        { q: "Explain SQL Joins.", best: "Combining rows from two or more tables based on a related column (Inner, Left, Right, Full)." },
+        { q: "What is the purpose of 'pip'?", best: "The package installer for Python, used to install and manage libraries." },
+        { q: "What is a Python Abstract Class?", best: "A template class that cannot be instantiated and requires subclasses to implement its methods." },
+        { q: "Difference between SQL and NoSQL?", best: "SQL is relational (table-based); NoSQL is non-relational (document/key-value based)." },
+        { q: "What is Git and a Pull Request?", best: "Git is version control; a PR is a request to merge your code changes into a main branch." },
+        { q: "How to optimize Django queries?", best: "Using select_related for Foreign Keys and prefetch_related for Many-to-Many relationships." },
+        { q: "What is a Python Module vs Package?", best: "A module is a single .py file; a package is a folder containing multiple modules and an __init__.py file." }
+    ];
+
+    const intro = { q: "Welcome to ALPHA TECH SOURCES. I am your interviewer. Please provide a detailed self-introduction and explain your background in Python Full Stack development.", best: "Include your name, education, key Python projects, and familiarity with Django and SQL." };
+
+    let sessionQs = [];
+    let currentIdx = 0;
+    let log = [];
+    let timeLeft = 600;
+    let timer;
+    let recognition;
+    let synth = window.speechSynthesis;
+    let femaleVoice = null;
+
+    // --- SETUP ---
+    function setVoice() {
+        const voices = synth.getVoices();
+        femaleVoice = voices.find(v => v.name.includes('Female') || v.name.includes('Google UK English Female') || v.name.includes('Zira') || v.name.includes('Samantha'));
+    }
+    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = setVoice;
+
+    async function startInterview() {
+        const random9 = [...bank].sort(() => 0.5 - Math.random()).slice(0, 9);
+        sessionQs = [intro, ...random9];
+
+        document.getElementById('init-btn').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'block';
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        document.getElementById('user-vid').srcObject = stream;
+
+        startTimer();
+        initRec();
+        ask();
+    }
+
+    function startTimer() {
+        timer = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            if (timeLeft <= 0) finish();
+        }, 1000);
+    }
+
+    function ask() {
+        if (currentIdx >= sessionQs.length) { finish(); return; }
+        const text = sessionQs[currentIdx].q;
+        updateUI("AI", text);
+
+        const msg = new SpeechSynthesisUtterance(text);
+        if (femaleVoice) msg.voice = femaleVoice;
+        msg.pitch = 1.05;
+
+        msg.onstart = () => {
+            document.getElementById('ai-avatar').classList.add('talking');
+            document.getElementById('ai-status').innerText = "AI SPEAKING";
+        };
+        msg.onend = () => {
+            document.getElementById('ai-avatar').classList.remove('talking');
+            document.getElementById('ai-status').innerText = "LISTENING...";
+            try { recognition.start(); } catch(e) {}
+        };
+        synth.speak(msg);
+    }
+
+    function initRec() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRec();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = (e) => {
+            let str = "";
+            for (let i = e.resultIndex; i < e.results.length; i++) str += e.results[i][0].transcript;
+            document.getElementById('transcript').innerHTML = `<strong>YOU:</strong> ${str}`;
+            log[currentIdx] = { q: sessionQs[currentIdx].q, ans: str, best: sessionQs[currentIdx].best };
+        };
+    }
+
+    function nextStep() {
+        recognition.stop();
+        if(!log[currentIdx]) log[currentIdx] = { q: sessionQs[currentIdx].q, ans: "(No Answer)", best: sessionQs[currentIdx].best };
+        currentIdx++;
+        setTimeout(ask, 600);
+    }
+
+    function updateUI(role, text) { document.getElementById('transcript').innerHTML = `<strong>${role}:</strong> ${text}`; }
+
+    function finish() {
+        clearInterval(timer);
+        synth.cancel();
+        document.getElementById('results-screen').style.display = 'block';
+        const body = document.getElementById('report-body');
+        let totalWords = 0;
+
+        log.forEach(item => {
+            totalWords += (item.ans || "").split(" ").length;
+            body.innerHTML += `
+                <div class="q-item">
+                    <strong style="color:var(--py-blue)">Question: ${item.q}</strong>
+                    <div style="margin: 8px 0; color: #a1a1aa;"><em>Your Answer:</em> ${item.ans}</div>
+                    <div class="ans-best"><strong>Correct Technical Answer:</strong><br>${item.best}</div>
+                </div>
+            `;
+        });
+        let score = Math.min(Math.floor((totalWords / 220) * 100), 100);
+        document.getElementById('score-display').innerText = totalWords < 40 ? "Needs More Practice" : score + "% Proficiency";
+    }
+
+    setVoice();
+</script>
+</body>
+</html>
